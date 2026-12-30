@@ -31,6 +31,7 @@ async function refresh() {
   // 지역 답에는 체인점이 드물다. 어디서나 말할 수 있는 이름이라 전국 순위의 카페와 외식 브랜드를 모든 지역에 더한다.
   const chains = [];
   for (const k of CHAIN) for (const e of (await api(`/categories/${k}/rankings?language=ko`)).rankings) if (plain(e.name).length > 1 && !chains.some((c) => plain(c[0]) === plain(e.name))) chains.push([e.name, e.slug, k, e.rank]);
+  if (!chains.every((c) => Number.isInteger(c[3]))) throw new Error('순위가 숫자가 아니라 저장하지 않습니다.');
   const ok = out.filter((r) => r.places.length > 9), from = got[0].cells_4w.from_week, week = got[0].week_start;
   // 일부만 온 답이 잘 되던 화면을 지우지 않게, 지난 자료보다 크게 줄었으면 멈춘다.
   const size = (list) => list.reduce((n, r) => n + r.places.length, 0), old = existsSync('data/places.json') ? JSON.parse(readFileSync('data/places.json', 'utf8')).regions : [];
@@ -57,7 +58,7 @@ function first3(r) {
 const facts = new Map(data.regions.map((r) => [r, first3(r)])), sum = [...facts.values()].reduce((a, b) => ({ all: a.all + b.all, hit: a.hit + b.hit }));
 const groups = Object.entries(Object.groupBy(data.regions, (r) => r.group)).sort((a, b) => b[1].length - a[1].length);
 
-const row = ([name, slug, , n], text, says) => `<li><a class="name" href="?n=${encodeURIComponent(name)}">${esc(name)}</a><i>${place(name).hands.slice(0, 3).map((h) => h.pose).join(' ')}</i><a class="count" data-count="${text.includes('/') ? n : 0}" href="${GEN}/ko-kr/e/${encodeURIComponent(slug)}" aria-label="${esc(name)}, ${says}, GenRank에서 보기">${esc(text)}</a></li>`;
+const row = ([name, slug, , n], text, says) => `<li><a class="name" href="?n=${encodeURIComponent(name)}">${esc(name)}</a><i>${place(name).hands.slice(0, 3).map((h) => h.pose).join(' ')}</i><a class="count" data-count="${text.includes('/') ? n : 0}" href="${GEN}/ko-kr/e/${encodeURIComponent(slug)}" aria-label="${esc(name)}, ${esc(says)}, GenRank에서 보기">${esc(text)}</a></li>`;
 
 function write(dir, root, r) {
   const { all, hit, same } = facts.get(r), home = !dir;
