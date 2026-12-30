@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>손 모양 확인표</title>
+<style>body{margin:8px;font:700 16px sans-serif;display:grid;grid-template-columns:repeat(8,1fr);gap:6px}div{border:1px solid #ccc;overflow:hidden}svg{display:block;width:100%}</style>
+<script type="module">
+import { POSES } from './src/jamo.js'; import { drawHand } from './src/hand.js';
+for (const k in POSES) document.body.insertAdjacentHTML('beforeend', `<div>${k}${drawHand(k)}</div>`);
+</script>
